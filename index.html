@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Menú Interactivo - Estadística Multivariada</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --accent:#06b6d4; --muted:#94a3b8; --glass: rgba(255,255,255,0.03);
+      --radius:14px; --gap:18px; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#071029 0%, #071726 100%);color:#e6eef6}
+    .wrap{max-width:1100px;margin:28px auto;padding:28px;display:grid;grid-template-columns:340px 1fr;gap:24px}
+
+    /* Sidebar menu */
+    .menu{background:var(--card);padding:20px;border-radius:16px;box-shadow:0 6px 24px rgba(2,6,23,0.6)}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#7c3aed);display:flex;align-items:center;justify-content:center;font-weight:700}
+    h1{font-size:20px;margin:0}
+    p.lead{color:var(--muted);margin:6px 0 18px;font-size:13px}
+    .nav{display:flex;flex-direction:column;gap:10px}
+    .btn{background:var(--glass);border:1px solid rgba(255,255,255,0.03);padding:12px 14px;border-radius:10px;color:#dff5fb;text-decoration:none;cursor:pointer;text-align:left}
+    .btn.active{background:linear-gradient(90deg,rgba(6,182,212,0.12),rgba(124,58,237,0.06));box-shadow:0 6px 18px rgba(6,182,212,0.06);}
+    .small{font-size:13px;color:var(--muted);margin-top:12px}
+
+    /* Content area */
+    .content{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:22px;border-radius:16px;min-height:70vh}
+    .section{display:none}
+    .section.active{display:block}
+    .card{background:rgba(255,255,255,0.02);padding:14px;border-radius:12px;margin-bottom:14px}
+    h2{margin:0 0 10px}
+    .row{display:flex;gap:16px;flex-wrap:wrap}
+
+    /* Accordion */
+    .accordion{border-radius:10px;overflow:hidden}
+    .acco-item{border-bottom:1px solid rgba(255,255,255,0.03)}
+    .acco-head{padding:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+    .acco-body{padding:12px 14px;background:transparent;color:var(--muted);display:none}
+    .acco-item.open .acco-body{display:block}
+
+    /* Heatmap */
+    .heatmap{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    .hm-cell{padding:12px;border-radius:8px;text-align:center;color:#021124;font-weight:700}
+
+    /* Scatter canvas */
+    .plot{background:#071226;padding:12px;border-radius:10px}
+
+    footer{margin-top:18px;color:var(--muted);font-size:13px}
+
+    @media (max-width:980px){.wrap{grid-template-columns:1fr;padding:16px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <aside class="menu">
+      <div class="brand">
+        <div class="logo">EM</div>
+        <div>
+          <h1>Estadística Multivariada</h1>
+          <p class="lead">Menú interactivo: conceptos, inferencia y ejemplos.</p>
+        </div>
+      </div>
+
+      <nav class="nav" style="margin-top:18px">
+        <button class="btn active" data-target="intro">Inicio</button>
+        <button class="btn" data-target="conceptos">Conceptos básicos</button>
+        <button class="btn" data-target="inferencia">Relación con la inferencia</button>
+        <button class="btn" data-target="ejemplos">Ejemplos prácticos</button>
+        <button class="btn" data-target="correlaciones">Correlaciones &amp; Aplicaciones</button>
+        <button class="btn" data-target="conclusiones">Conclusiones</button>
+      </nav>
+
+      <div class="small">Consejo: usa los botones para navegar. En "Correlaciones" puedes interactuar con la matriz.</div>
+    </aside>
+
+    <main class="content">
+      <!-- INTRO -->
+      <section id="intro" class="section active">
+        <div class="card">
+          <h2>Bienvenido</h2>
+          <p class="lead">Este menú interactivo te guía por los conceptos fundamentales de la estadística multivariada y su relación con la inferencia estadística. Usa la navegación a la izquierda para explorar cada módulo.</p>
+        </div>
+
+        <div class="card">
+          <h3>Contenido</h3>
+          <ul style="color:var(--muted)">
+            <li>Conceptos básicos: vectores aleatorios, covarianza, matriz var-cov.</li>
+            <li>Inferencia multivariada: estimación y pruebas (Hotelling, MANOVA).</li>
+            <li>Ejemplos: educación y medicina con gráficos de dispersión.</li>
+            <li>Mapa de correlaciones interactivo (heatmap).</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- CONCEPTOS -->
+      <section id="conceptos" class="section">
+        <div class="card">
+          <h2>Conceptos básicos</h2>
+          <p class="small">La estadística multivariada estudia varias variables simultáneamente para entender relaciones y estructuras en los datos.</p>
+
+          <div class="accordion" style="margin-top:12px">
+            <div class="acco-item open">
+              <div class="acco-head">Observaciones y Variables <span>↕</span></div>
+              <div class="acco-body">Una observación es la unidad analizada (ej. un estudiante). Una variable es una característica medida en cada observación (ej. horas de estudio, calificación).</div>
+            </div>
+
+            <div class="acco-item">
+              <div class="acco-head">Vectores aleatorios <span>↕</span></div>
+              <div class="acco-body">Conjunto de variables aleatorias: \(\mathbf{X} = (X_1, X_2, \dots, X_p)'\). Se analizan conjuntamente.</div>
+            </div>
+
+            <div class="acco-item">
+              <div class="acco-head">Covarianza y Correlación <span>↕</span></div>
+              <div class="acco-body">Covarianza: \(\mathrm{Cov}(X,Y)=E[(X-\mu_X)(Y-\mu_Y)]\). Correlación estandariza la covarianza: \(\rho_{XY}=\tfrac{\mathrm{Cov}(X,Y)}{\sigma_X\sigma_Y}\).</div>
+            </div>
+
+            <div class="acco-item">
+              <div class="acco-head">Matriz Varianza–Covarianza <span>↕</span></div>
+              <div class="acco-body">Matriz \(\Sigma\) que resume varianzas en la diagonal y covarianzas fuera de ella. Herramienta central para procesos multivariados.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INFERENCIA -->
+      <section id="inferencia" class="section">
+        <div class="card">
+          <h2>Relación con la estadística inferencial</h2>
+          <p class="small">La inferencia multivariada estima parámetros poblacionales y prueba hipótesis teniendo en cuenta la dependencia entre variables.</p>
+
+          <div class="row">
+            <div style="flex:1;min-width:260px" class="card">
+              <h3>Estimación</h3>
+              <p class="small">Media vectorial y matriz de covarianza muestral se usan como estimadores de los parámetros poblacionales.</p>
+            </div>
+
+            <div style="flex:1;min-width:260px" class="card">
+              <h3>Contrastes multivariados</h3>
+              <p class="small">Hotelling T²: generalización de la t. MANOVA: análisis de varianza multivariado que permite comparar vectores medios entre grupos.</p>
+            </div>
+
+            <div style="flex:1;min-width:260px" class="card">
+              <h3>Modelos</h3>
+              <p class="small">Regresión múltiple, análisis discriminante y modelos multivariados para predicción y clasificación.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EJEMPLOS -->
+      <section id="ejemplos" class="section">
+        <div class="card">
+          <h2>Ejemplos prácticos</h2>
+          <div class="row">
+            <div style="flex:1;min-width:300px">
+              <h3>Educación</h3>
+              <p class="small">Variables: Horas de estudio (X1), Calificaciones (X2), Asistencia (X3). Ejemplo: \(\rho(X_1,X_2)=0.75\).</p>
+              <div class="plot card" aria-hidden="false">
+                <canvas id="plotEdu" width="420" height="260"></canvas>
+              </div>
+            </div>
+
+            <div style="flex:1;min-width:300px">
+              <h3>Medicina</h3>
+              <p class="small">Variables: Presión Arterial (X1), IMC (X2), Colesterol LDL (X3). Ejemplo: \(\rho(X_2,X_1)=0.62\).</p>
+              <div class="plot card">
+                <canvas id="plotMed" width="420" height="260"></canvas>
+              </div>
+            </div>
+          </div>
+          <p class="small">Los gráficos muestran datos simulados para ilustrar la relación.</p>
+        </div>
+      </section>
+
+      <!-- CORRELACIONES -->
+      <section id="correlaciones" class="section">
+        <div class="card">
+          <h2>Correlaciones &amp; Aplicaciones</h2>
+          <p class="small">Interactúa con la matriz para ver interpretaciones. Los valores están en escala de -1 a 1.</p>
+
+          <div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">
+            <div style="flex:1;min-width:280px">
+              <div class="card">
+                <h4>Matriz de correlación (ejemplo)</h4>
+                <div id="heatmap" class="heatmap" style="margin-top:12px"></div>
+                <p class="small" style="margin-top:8px">Haz clic en una celda para ver la interpretación.</p>
+              </div>
+            </div>
+
+            <div style="flex:1;min-width:300px">
+              <div class="card">
+                <h4>Aplicaciones</h4>
+                <ul style="color:var(--muted)">
+                  <li>Economía: análisis de riesgo y portafolios.</li>
+                  <li>Psicología: perfiles y correlaciones entre tests.</li>
+                  <li>Marketing: segmentación basada en múltiples variables.</li>
+                </ul>
+                <div id="hminfo" style="margin-top:12px;color:var(--muted)">Selecciona una celda...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONCLUSIONES -->
+      <section id="conclusiones" class="section">
+        <div class="card">
+          <h2>Conclusiones</h2>
+          <ol style="color:var(--muted)">
+            <li>La estadística multivariada estudia múltiples variables en conjunto y sus interrelaciones.</li>
+            <li>La inferencia multivariada permite generalizar y probar hipótesis sobre vectores de parámetros.</li>
+            <li>Herramientas clave: correlación, regresión múltiple, MANOVA y Hotelling T².</li>
+            <li>Aplicaciones en educación, medicina, economía, psicología y marketing.</li>
+          </ol>
+          <div style="margin-top:12px"><button class="btn" data-target="intro">Volver al inicio</button></div>
+        </div>
+      </section>
+
+      <footer>Creado para uso educativo. Puedes copiar y pegar este HTML en tu editor o Genially (como recurso o guía).</footer>
+    </main>
+  </div>
+
+  <script>
+    // Navigation
+    document.querySelectorAll('.nav .btn, footer .btn, .card .btn[data-target]').forEach(b => b.addEventListener('click', e => {
+      const t = e.currentTarget.getAttribute('data-target');
+      if(!t) return;
+      document.querySelectorAll('.nav .btn').forEach(x=>x.classList.remove('active'));
+      document.querySelector('.nav .btn[data-target="'+t+'"]')?.classList.add('active');
+      document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+      document.getElementById(t).classList.add('active');
+    }));
+
+    // Accordion
+    document.querySelectorAll('.acco-head').forEach(h=>h.addEventListener('click', ()=>{
+      const item = h.parentElement;
+      item.classList.toggle('open');
+    }));
+
+    // Simulated scatter data + drawing
+    function drawScatter(canvasId, data, opts={}){
+      const c = document.getElementById(canvasId);
+      if(!c) return; const ctx = c.getContext('2d'); ctx.clearRect(0,0,c.width,c.height);
+      // padding
+      const pad = 30; const w = c.width-pad*2; const h = c.height-pad*2;
+      // compute bounds
+      const xs = data.map(d=>d[0]); const ys = data.map(d=>d[1]);
+      const xmin = Math.min(...xs), xmax = Math.max(...xs); const ymin = Math.min(...ys), ymax = Math.max(...ys);
+      // draw axes
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(pad, pad+h); ctx.lineTo(pad+w, pad+h); ctx.moveTo(pad, pad); ctx.lineTo(pad, pad+h); ctx.stroke();
+      // draw points
+      ctx.fillStyle='rgba(6,182,212,0.9)';
+      for(const [x,y] of data){
+        const sx = pad + ((x-xmin)/(xmax-xmin))*w;
+        const sy = pad + h - ((y-ymin)/(ymax-ymin))*h;
+        ctx.beginPath(); ctx.arc(sx,sy,4,0,Math.PI*2); ctx.fill();
+      }
+      // simple linear regression line
+      const n=data.length; const mx = xs.reduce((a,b)=>a+b,0)/n; const my = ys.reduce((a,b)=>a+b,0)/n;
+      let num=0, den=0; for(let i=0;i<n;i++){ num += (xs[i]-mx)*(ys[i]-my); den += (xs[i]-mx)*(xs[i]-mx); }
+      const slope = num/den; const intercept = my - slope*mx;
+      // draw line endpoints
+      const x1=xmin, y1=slope*x1+intercept; const x2=xmax, y2=slope*x2+intercept;
+      const sx1 = pad + ((x1-xmin)/(xmax-xmin))*w; const sy1 = pad + h - ((y1-ymin)/(ymax-ymin))*h;
+      const sx2 = pad + ((x2-xmin)/(xmax-xmin))*w; const sy2 = pad + h - ((y2-ymin)/(ymax-ymin))*h;
+      ctx.strokeStyle='rgba(124,58,237,0.9)'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(sx1,sy1); ctx.lineTo(sx2,sy2); ctx.stroke();
+    }
+
+    // generate correlated data
+    function genCorrelated(n, rho){
+      // use simple bivariate normal via Box-Muller and correlation
+      const data=[];
+      for(let i=0;i<n;i++){
+        const u1 = Math.random(), u2 = Math.random();
+        const z0 = Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);
+        const z1 = Math.sqrt(-2*Math.log(u1))*Math.sin(2*Math.PI*u2);
+        const x = z0; const y = rho*z0 + Math.sqrt(1-rho*rho)*z1;
+        data.push([x,y]);
+      }
+      return data;
+    }
+    drawScatter('plotEdu', genCorrelated(80, 0.75));
+    drawScatter('plotMed', genCorrelated(80, 0.62));
+
+    // Heatmap
+    const vars = ['X1','X2','X3','X4'];
+    const corr = [
+      [1, 0.75, 0.4, -0.2],
+      [0.75,1,0.5, -0.1],
+      [0.4,0.5,1,0.12],
+      [-0.2,-0.1,0.12,1]
+    ];
+    const hm = document.getElementById('heatmap');
+    // header row
+    for(let i=0;i<vars.length;i++){
+      const h = document.createElement('div'); h.className='hm-cell'; h.style.background='transparent'; h.style.color='var(--muted)'; h.textContent=vars[i]; hm.appendChild(h);
+    }
+    // cells
+    for(let i=0;i<vars.length;i++){
+      for(let j=0;j<vars.length;j++){
+        const v=corr[i][j];
+        const val = Math.round(v*100)/100;
+        const cell = document.createElement('div'); cell.className='hm-cell'; cell.textContent=val;
+        // color mapping: -1 (blueish) to 0 (light) to +1 (purpleish)
+        const intensity = Math.abs(v);
+        if(v>0){
+          const r = Math.round(240 - intensity*120);
+          const g = Math.round(248 - intensity*120);
+          const b = Math.round(255 - intensity*60);
+          cell.style.background = `rgba(124,58,237,${0.2+0.55*intensity})`;
+          cell.style.color = '#021124';
+        } else if(v<0){
+          cell.style.background = `rgba(6,182,212,${0.15+0.5*intensity})`;
+          cell.style.color = '#021124';
+        } else { cell.style.background='rgba(255,255,255,0.02)'; }
+        cell.addEventListener('click', ()=>{
+          const info = document.getElementById('hminfo');
+          info.innerHTML = `<strong>${vars[i]}</strong> vs <strong>${vars[j]}</strong>: valor=${val}. ` + interpretCorrelation(val);
+        });
+        hm.appendChild(cell);
+      }
+    }
+
+    function interpretCorrelation(r){
+      const ar = Math.abs(r);
+      let strength = '';
+      if(ar>=0.8) strength='Relación muy fuerte';
+      else if(ar>=0.6) strength='Relación fuerte';
+      else if(ar>=0.4) strength='Relación moderada';
+      else if(ar>=0.2) strength='Relación débil';
+      else strength='Relación muy débil o nula';
+      return `<span style="color:var(--muted)">${strength} (${r>=0? 'positiva' : 'negativa'})</span>`;
+    }
+
+    // initial message for heatmap
+    document.getElementById('hminfo').textContent = 'Haz clic en una celda para ver interpretación (ej.: X1 vs X2 = 0.75).';
+
+  </script>
+</body>
+</html>
